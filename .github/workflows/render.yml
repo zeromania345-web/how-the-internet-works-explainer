@@ -3,6 +3,9 @@ name: Render Manim Explainer
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -24,6 +27,16 @@ jobs:
 
       - name: Render 1080p60 MP4
         run: manim -qh --fps 60 internet_explainer.py HowTheInternetWorks
+
+      - name: Commit rendered MP4 to output/
+        run: |
+          mkdir -p output
+          cp media/videos/internet_explainer/1080p60/HowTheInternetWorks.mp4 output/HowTheInternetWorks.mp4
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add output/HowTheInternetWorks.mp4
+          git commit -m "Add rendered 1080p60 MP4 to output/"
+          git push
 
       - name: Upload rendered video
         uses: actions/upload-artifact@v4
